@@ -6,10 +6,8 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
   ActivityIndicator,
+  Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -18,6 +16,7 @@ import { signup, saveToken, login } from '../api/auth';
 import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useFriendlyError } from '../hooks/useFriendlyError';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
@@ -26,10 +25,7 @@ export default function RegistrationScreen({ navigation }: Props) {
   const [lastName, setLastName] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState<Date | null>(null);
   const [showDobPicker, setShowDobPicker] = useState(false);
-
-  // ✅ Gender (REQUIRED)
   const [gender, setGender] = useState('');
-
   const [nationalId, setNationalId] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -39,26 +35,17 @@ export default function RegistrationScreen({ navigation }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
-
-  const { error, showError } = useFriendlyError();
-
   const [passwordStrength, setPasswordStrength] =
     useState<'Weak' | 'Medium' | 'Strong' | ''>('');
+
+  const { error, showError } = useFriendlyError();
 
   const nameRegex = /^[A-Za-z\s'-]+$/;
   const phoneRegex = /^\d{10}$/;
   const emailRegex = /^\S+@\S+\.\S+$/;
   const nationalIdRegex = /^[0-9A-Za-z-]{5,20}$/;
   const passwordRegex =
-  /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/;
-
-
-  const calculatePasswordStrength = (value: string) => {
-    if (!value) return '';
-    if (value.length >= 8) return 'Strong';
-    if (value.length >= 6) return 'Medium';
-    return 'Weak';
-  };
+    /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/;
 
   const COUNTRIES: string[] = [
     'Zimbabwe',
@@ -79,8 +66,14 @@ export default function RegistrationScreen({ navigation }: Props) {
     'United Arab Emirates',
   ];
 
-  const formatDate = (date: Date) =>
-    date.toISOString().split('T')[0];
+  const calculatePasswordStrength = (value: string) => {
+    if (!value) return '';
+    if (value.length >= 8) return 'Strong';
+    if (value.length >= 6) return 'Medium';
+    return 'Weak';
+  };
+
+  const formatDate = (date: Date) => date.toISOString().split('T')[0];
 
   const validate = () => {
     if (!firstName.trim() || !nameRegex.test(firstName)) {
@@ -137,7 +130,7 @@ export default function RegistrationScreen({ navigation }: Props) {
         firstName,
         lastName,
         dateOfBirth: formatDate(dateOfBirth!),
-        gender, // ✅ REQUIRED
+        gender,
         nationalId,
         phone,
         address,
@@ -170,106 +163,183 @@ export default function RegistrationScreen({ navigation }: Props) {
 
   return (
     <LinearGradient colors={['#003f7f', '#ffffff']} style={styles.gradient}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <KeyboardAwareScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.scrollContainer}
+        enableOnAndroid={true}
+        extraScrollHeight={20}
+        keyboardShouldPersistTaps="handled"
       >
-        <ScrollView contentContainerStyle={styles.scrollContainer}>
-          <Text style={styles.title}>Etosha Gardens</Text>
-          <Text style={styles.subtitle}>Create Your Account</Text>
+        <Text style={styles.title}>Etosha Gardens</Text>
+        <Text style={styles.subtitle}>Create Your Account</Text>
 
-          <View style={styles.card}>
-            {error && (
-              <View style={styles.errorBox}>
-                <Text style={styles.errorText}>{error}</Text>
-              </View>
-            )}
-
-            <TextInput style={styles.input} placeholder="First name" value={firstName} onChangeText={setFirstName} />
-            <TextInput style={styles.input} placeholder="Surname" value={lastName} onChangeText={setLastName} />
-
-            <TouchableOpacity style={styles.input} onPress={() => setShowDobPicker(true)}>
-              <Text>{dateOfBirth ? formatDate(dateOfBirth) : 'Date of Birth'}</Text>
-            </TouchableOpacity>
-
-            {showDobPicker && (
-              <DateTimePicker
-                value={dateOfBirth ?? new Date()}
-                mode="date"
-                onChange={(_, d) => {
-                  setShowDobPicker(false);
-                  if (d) setDateOfBirth(d);
-                }}
-              />
-            )}
-
-            {/* ✅ Gender (Male / Female only) */}
-            <View style={styles.pickerWrap}>
-              <Picker selectedValue={gender} onValueChange={setGender}>
-                <Picker.Item label="Select Gender" value="" />
-                <Picker.Item label="Male" value="MALE" />
-                <Picker.Item label="Female" value="FEMALE" />
-              </Picker>
+        <View style={styles.card}>
+          {error && (
+            <View style={styles.errorBox}>
+              <Text style={styles.errorText}>{error}</Text>
             </View>
+          )}
 
-            <TextInput style={styles.input} placeholder="National ID" value={nationalId} onChangeText={setNationalId} />
-            <TextInput style={styles.input} placeholder="Phone" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
-            <TextInput style={styles.input} placeholder="Address" value={address} onChangeText={setAddress} />
-            <TextInput style={styles.input} placeholder="City" value={city} onChangeText={setCity} />
+          <TextInput
+            style={styles.input}
+            placeholder="First name"
+            value={firstName}
+            onChangeText={setFirstName}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Surname"
+            value={lastName}
+            onChangeText={setLastName}
+          />
 
-            <View style={styles.pickerWrap}>
-              <Picker selectedValue={country} onValueChange={setCountry}>
-                {COUNTRIES.map((c) => (
-                  <Picker.Item key={c} label={c} value={c} />
-                ))}
-              </Picker>
-            </View>
+          <TouchableOpacity
+            style={styles.input}
+            onPress={() => setShowDobPicker(true)}
+          >
+            <Text>
+              {dateOfBirth ? formatDate(dateOfBirth) : 'Date of Birth'}
+            </Text>
+          </TouchableOpacity>
 
-            <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail} />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              secureTextEntry
-              value={password}
-              onChangeText={(t) => {
-                setPassword(t);
-                setPasswordStrength(calculatePasswordStrength(t));
+          {showDobPicker && (
+            <DateTimePicker
+              value={dateOfBirth ?? new Date()}
+              mode="date"
+              onChange={(_, d) => {
+                setShowDobPicker(false);
+                if (d) setDateOfBirth(d);
               }}
             />
+          )}
 
-            {passwordStrength && (
-              <Text>Password strength: {passwordStrength}</Text>
-            )}
-
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm Password"
-              secureTextEntry
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-            />
-
-            <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
-              {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Register</Text>}
-            </TouchableOpacity>
+          <View style={styles.pickerWrap}>
+            <Picker selectedValue={gender} onValueChange={setGender}>
+              <Picker.Item label="Select Gender" value="" />
+              <Picker.Item label="Male" value="MALE" />
+              <Picker.Item label="Female" value="FEMALE" />
+            </Picker>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+
+          <TextInput
+            style={styles.input}
+            placeholder="National ID"
+            value={nationalId}
+            onChangeText={setNationalId}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Phone"
+            keyboardType="phone-pad"
+            value={phone}
+            onChangeText={setPhone}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Address"
+            value={address}
+            onChangeText={setAddress}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="City"
+            value={city}
+            onChangeText={setCity}
+          />
+
+          <View style={styles.pickerWrap}>
+            <Picker selectedValue={country} onValueChange={setCountry}>
+              {COUNTRIES.map((c) => (
+                <Picker.Item key={c} label={c} value={c} />
+              ))}
+            </Picker>
+          </View>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Password"
+            secureTextEntry
+            value={password}
+            onChangeText={(t) => {
+              setPassword(t);
+              setPasswordStrength(calculatePasswordStrength(t));
+            }}
+          />
+          {passwordStrength ? (
+            <Text>Password strength: {passwordStrength}</Text>
+          ) : null}
+          <TextInput
+            style={styles.input}
+            placeholder="Confirm Password"
+            secureTextEntry
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+          />
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleRegister}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Register</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </KeyboardAwareScrollView>
     </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   gradient: { flex: 1 },
-  container: { flex: 1 },
-  scrollContainer: { padding: 20 },
-  title: { fontSize: 34, fontWeight: '700', color: '#fff', textAlign: 'center' },
-  subtitle: { fontSize: 16, color: '#e6e6e6', textAlign: 'center', marginBottom: 25 },
+  scrollContainer: { flexGrow: 1, padding: 20 },
+  title: {
+    fontSize: 34,
+    fontWeight: '700',
+    color: '#fff',
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#e6e6e6',
+    textAlign: 'center',
+    marginBottom: 25,
+  },
   card: { backgroundColor: '#fff', borderRadius: 20, padding: 25 },
-  input: { backgroundColor: '#f1f1f1', padding: 14, borderRadius: 12, marginBottom: 14 },
-  pickerWrap: { backgroundColor: '#f1f1f1', borderRadius: 12, marginBottom: 14 },
-  errorBox: { backgroundColor: '#FEE2E2', padding: 12, borderRadius: 12, marginBottom: 14 },
+  input: {
+    backgroundColor: '#f1f1f1',
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 14,
+  },
+  pickerWrap: {
+    backgroundColor: '#f1f1f1',
+    borderRadius: 12,
+    marginBottom: 14,
+  },
+  errorBox: {
+    backgroundColor: '#FEE2E2',
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 14,
+  },
   errorText: { color: '#B91C1C', fontWeight: '600' },
-  button: { backgroundColor: '#0057B7', padding: 16, borderRadius: 12, alignItems: 'center' },
+  button: {
+    backgroundColor: '#0057B7',
+    padding: 16,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 10,
+  },
   buttonText: { color: '#fff', fontSize: 18, fontWeight: '700' },
 });

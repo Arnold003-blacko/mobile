@@ -8,15 +8,21 @@ import {
   StyleSheet,
   ActivityIndicator,
   StatusBar,
+  Alert,
 } from "react-native";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { RootStackParamList } from "../navigation/RootNavigator";
 import {
   getMyProfile,
   updateMyProfile,
   getMyNextOfKin,
   upsertMyNextOfKin,
 } from "../api/api";
+import { logout } from "../api/auth";
 
-export default function ProfileScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
+
+export default function ProfileScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -78,6 +84,31 @@ export default function ProfileScreen() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleLogout() {
+    Alert.alert(
+      "Logout",
+      "Are you sure you want to logout?",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Logout",
+          style: "destructive",
+          onPress: async () => {
+            await logout();
+            navigation.reset({
+              index: 0,
+              routes: [{ name: "Login" }],
+            });
+          },
+        },
+      ],
+      { cancelable: true }
+    );
   }
 
   if (loading) {
@@ -180,6 +211,16 @@ export default function ProfileScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* LOGOUT */}
+      <View style={styles.card}>
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={handleLogout}
+        >
+          <Text style={styles.logoutButtonText}>Logout</Text>
+        </TouchableOpacity>
+      </View>
+
       <View style={{ height: 40 }} />
     </ScrollView>
   );
@@ -240,6 +281,17 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   primaryButtonText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: 15,
+  },
+  logoutButton: {
+    backgroundColor: "#dc2626",
+    padding: 16,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+  logoutButtonText: {
     color: "#fff",
     fontWeight: "600",
     fontSize: 15,

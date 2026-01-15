@@ -37,10 +37,17 @@ export default function LoginScreen({ navigation, route }: Props) {
 
     setLoading(true);
 
+    console.log('[DEBUG] Login button pressed:', email); // ← added
+
     try {
-      await login(email.trim().toLowerCase(), password);
+      const res = await login(email.trim().toLowerCase(), password);
+
+      console.log('[DEBUG] Login response:', res); // ← added
+
       navigation.replace('MainMenu');
     } catch (err: any) {
+      console.log('[DEBUG] Login error:', err); // ← added
+
       // 🔒 SAFE ERROR OBJECT ONLY (from interceptor)
       if (err?.isNetworkError) {
         showError(

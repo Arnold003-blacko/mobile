@@ -14,10 +14,7 @@ import { Picker } from "@react-native-picker/picker";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import api from "../api/api";
 
-type Props = NativeStackScreenProps<
-  RootStackParamList,
-  "NextOfKin"
->;
+type Props = NativeStackScreenProps<RootStackParamList, "NextOfKin">;
 
 const RELATIONSHIPS = [
   "Spouse",
@@ -33,7 +30,6 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // ✅ only read what we actually need
   const { purchaseId, amount } = route.params;
 
   const [form, setForm] = useState({
@@ -47,43 +43,30 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
   const update = (key: keyof typeof form, value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const validatePhone = (phone: string) =>
-    /^07\d{8}$/.test(phone);
+  const validatePhone = (phone: string) => /^07\d{8}$/.test(phone);
 
-  /* =========================
-     LOAD EXISTING NOK
-  ========================= */
   useEffect(() => {
     const loadExisting = async () => {
       try {
         const res = await api.get("/members/me/next-of-kin");
-        if (res.data) {
-          setExistingKin(res.data);
-        }
+        if (res.data) setExistingKin(res.data);
       } catch {
         // no NOK yet
       } finally {
         setLoading(false);
       }
     };
-
     loadExisting();
   }, []);
 
-  /* =========================
-     NAVIGATION (FIXED)
-  ========================= */
   const goToCheckout = () => {
     navigation.replace("Checkout", {
       purchaseId,
-      paymentContext: "PLAN_PAYMENT", // ✅ REQUIRED & EXPLICIT
+      paymentContext: "PLAN_PAYMENT",
       ...(typeof amount === "number" ? { amount } : {}),
     });
   };
 
-  /* =========================
-     SAVE (UPSERT VIA PATCH)
-  ========================= */
   const submit = async () => {
     const required: (keyof typeof form)[] = [
       "fullName",
@@ -112,7 +95,6 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
 
     try {
       setSaving(true);
-
       await api.patch("/members/me/next-of-kin", {
         fullName: form.fullName,
         relationship: form.relationship,
@@ -127,8 +109,7 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
     } catch (err: any) {
       Alert.alert(
         "Error",
-        err?.response?.data?.message ??
-          "Failed to save next of kin."
+        err?.response?.data?.message ?? "Failed to save next of kin."
       );
     } finally {
       setSaving(false);
@@ -143,9 +124,6 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
     );
   }
 
-  /* =========================
-     READ-ONLY VIEW
-  ========================= */
   if (existingKin) {
     return (
       <View style={styles.container}>
@@ -158,9 +136,7 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
           <Row label="Name" value={existingKin.fullName} />
           <Row label="Relationship" value={existingKin.relationship} />
           <Row label="Phone" value={existingKin.phone} />
-          {existingKin.email && (
-            <Row label="Email" value={existingKin.email} />
-          )}
+          {existingKin.email && <Row label="Email" value={existingKin.email} />}
           <Row label="Address" value={existingKin.address} />
         </View>
 
@@ -171,9 +147,6 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
     );
   }
 
-  /* =========================
-     CREATE FORM
-  ========================= */
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Next of Kin</Text>
@@ -183,6 +156,7 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
 
       <TextInput
         placeholder="Full name"
+        placeholderTextColor="#64748B"
         value={form.fullName}
         onChangeText={(v) => update("fullName", v)}
         style={styles.input}
@@ -191,9 +165,8 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
       <View style={styles.pickerWrapper}>
         <Picker
           selectedValue={form.relationship}
-          onValueChange={(v) =>
-            update("relationship", v)
-          }
+          onValueChange={(v) => update("relationship", v)}
+          style={{ color: "#000" }} // ensures the selected text is always black
         >
           <Picker.Item label="Select relationship" value="" />
           {RELATIONSHIPS.map((r) => (
@@ -204,6 +177,7 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
 
       <TextInput
         placeholder="Phone number (07XXXXXXXX)"
+        placeholderTextColor="#64748B"
         keyboardType="phone-pad"
         value={form.phone}
         onChangeText={(v) => update("phone", v)}
@@ -212,6 +186,7 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
 
       <TextInput
         placeholder="Email (optional)"
+        placeholderTextColor="#64748B"
         keyboardType="email-address"
         value={form.email}
         onChangeText={(v) => update("email", v)}
@@ -220,6 +195,7 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
 
       <TextInput
         placeholder="Address"
+        placeholderTextColor="#64748B"
         value={form.address}
         onChangeText={(v) => update("address", v)}
         style={styles.input}
@@ -238,10 +214,6 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
   );
 }
 
-/* =========================
-   SMALL COMPONENTS
-========================= */
-
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.row}>
@@ -250,10 +222,6 @@ function Row({ label, value }: { label: string; value: string }) {
     </View>
   );
 }
-
-/* =========================
-   STYLES
-========================= */
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 20 },
@@ -269,6 +237,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderColor: "#E2E8F0",
+    color: "#000", // explicitly sets text color
   },
 
   pickerWrapper: {

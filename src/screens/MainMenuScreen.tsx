@@ -16,6 +16,7 @@ import ServicesPortfolioSection from "../components/ServicesPortfolioSection";
 import ProductsLookoutSection from "../components/ProductsLookoutSection";
 import FooterMenu from "../components/FooterMenu";
 import { useFriendlyError } from "../hooks/useFriendlyError";
+import { clearApiCache } from "../api/api";
 
 /* =========================
    TYPES
@@ -61,6 +62,8 @@ export default function MainMenuScreen({ navigation }: Props) {
     setRefreshing(true);
 
     try {
+      // ⚡ Clear cache to force fresh data
+      clearApiCache();
       // Re-mount sections to force refresh
       setRefreshKey((k) => k + 1);
     } catch {
