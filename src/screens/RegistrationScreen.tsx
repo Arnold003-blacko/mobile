@@ -8,6 +8,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Platform,
+  Keyboard,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -35,17 +36,8 @@ export default function RegistrationScreen({ navigation }: Props) {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [passwordStrength, setPasswordStrength] =
-    useState<'Weak' | 'Medium' | 'Strong' | ''>('');
 
   const { error, showError } = useFriendlyError();
-
-  const nameRegex = /^[A-Za-z\s'-]+$/;
-  const phoneRegex = /^\d{10}$/;
-  const emailRegex = /^\S+@\S+\.\S+$/;
-  const nationalIdRegex = /^[0-9A-Za-z-]{5,20}$/;
-  const passwordRegex =
-    /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/;
 
   const COUNTRIES: string[] = [
     'Zimbabwe',
@@ -66,21 +58,14 @@ export default function RegistrationScreen({ navigation }: Props) {
     'United Arab Emirates',
   ];
 
-  const calculatePasswordStrength = (value: string) => {
-    if (!value) return '';
-    if (value.length >= 8) return 'Strong';
-    if (value.length >= 6) return 'Medium';
-    return 'Weak';
-  };
-
   const formatDate = (date: Date) => date.toISOString().split('T')[0];
 
   const validate = () => {
-    if (!firstName.trim() || !nameRegex.test(firstName)) {
+    if (!firstName.trim()) {
       showError('First name is required.');
       return false;
     }
-    if (!lastName.trim() || !nameRegex.test(lastName)) {
+    if (!lastName.trim()) {
       showError('Surname is required.');
       return false;
     }
@@ -92,26 +77,24 @@ export default function RegistrationScreen({ navigation }: Props) {
       showError('Please select your gender.');
       return false;
     }
-    if (!nationalIdRegex.test(nationalId)) {
-      showError('Invalid National ID.');
+    if (!nationalId.trim()) {
+      showError('National ID is required.');
       return false;
     }
-    if (!phoneRegex.test(phone)) {
-      showError('Phone number must be exactly 10 digits.');
+    if (!phone.trim()) {
+      showError('Phone is required.');
       return false;
     }
     if (!address || !city) {
       showError('Address and city are required.');
       return false;
     }
-    if (!emailRegex.test(email)) {
-      showError('Invalid email address.');
+    if (!email.trim()) {
+      showError('Email is required.');
       return false;
     }
-    if (!passwordRegex.test(password)) {
-      showError(
-        'Password must be at least 6 characters and contain letters and numbers.'
-      );
+    if (password.length < 6) {
+      showError('Password must be at least 6 characters.');
       return false;
     }
     if (password !== confirmPassword) {
@@ -167,8 +150,10 @@ export default function RegistrationScreen({ navigation }: Props) {
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContainer}
         enableOnAndroid={true}
-        extraScrollHeight={20}
+        extraScrollHeight={100}
         keyboardShouldPersistTaps="handled"
+        enableResetScrollToCoords={false}
+        showsVerticalScrollIndicator={true}
       >
         <Text style={styles.title}>Etosha Gardens</Text>
         <Text style={styles.subtitle}>Create Your Account</Text>
@@ -183,12 +168,14 @@ export default function RegistrationScreen({ navigation }: Props) {
           <TextInput
             style={styles.input}
             placeholder="First name"
+            placeholderTextColor="#000000"
             value={firstName}
             onChangeText={setFirstName}
           />
           <TextInput
             style={styles.input}
             placeholder="Surname"
+            placeholderTextColor="#000000"
             value={lastName}
             onChangeText={setLastName}
           />
@@ -197,7 +184,7 @@ export default function RegistrationScreen({ navigation }: Props) {
             style={styles.input}
             onPress={() => setShowDobPicker(true)}
           >
-            <Text>
+            <Text style={{ color: dateOfBirth ? '#000' : '#000000' }}>
               {dateOfBirth ? formatDate(dateOfBirth) : 'Date of Birth'}
             </Text>
           </TouchableOpacity>
@@ -214,7 +201,11 @@ export default function RegistrationScreen({ navigation }: Props) {
           )}
 
           <View style={styles.pickerWrap}>
-            <Picker selectedValue={gender} onValueChange={setGender}>
+            <Picker
+              selectedValue={gender}
+              onValueChange={setGender}
+              style={{ color: '#000' }}
+            >
               <Picker.Item label="Select Gender" value="" />
               <Picker.Item label="Male" value="MALE" />
               <Picker.Item label="Female" value="FEMALE" />
@@ -223,32 +214,43 @@ export default function RegistrationScreen({ navigation }: Props) {
 
           <TextInput
             style={styles.input}
-            placeholder="National ID"
+            placeholder="ID Example: XX-XXXXXXLXX"
+            placeholderTextColor="#000000"
             value={nationalId}
             onChangeText={setNationalId}
           />
           <TextInput
             style={styles.input}
             placeholder="Phone"
-            keyboardType="phone-pad"
+            placeholderTextColor="#000000"
+            keyboardType={Platform.OS === "ios" ? "number-pad" : "phone-pad"}
+            returnKeyType="done"
+            blurOnSubmit={true}
             value={phone}
             onChangeText={setPhone}
+            onSubmitEditing={Keyboard.dismiss}
           />
           <TextInput
             style={styles.input}
             placeholder="Address"
+            placeholderTextColor="#000000"
             value={address}
             onChangeText={setAddress}
           />
           <TextInput
             style={styles.input}
             placeholder="City"
+            placeholderTextColor="#000000"
             value={city}
             onChangeText={setCity}
           />
 
           <View style={styles.pickerWrap}>
-            <Picker selectedValue={country} onValueChange={setCountry}>
+            <Picker
+              selectedValue={country}
+              onValueChange={setCountry}
+              style={{ color: '#000' }}
+            >
               {COUNTRIES.map((c) => (
                 <Picker.Item key={c} label={c} value={c} />
               ))}
@@ -258,26 +260,23 @@ export default function RegistrationScreen({ navigation }: Props) {
           <TextInput
             style={styles.input}
             placeholder="Email"
+            placeholderTextColor="#000000"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
           />
           <TextInput
             style={styles.input}
-            placeholder="Password"
+            placeholder="Password (6+ characters)"
+            placeholderTextColor="#000000"
             secureTextEntry
             value={password}
-            onChangeText={(t) => {
-              setPassword(t);
-              setPasswordStrength(calculatePasswordStrength(t));
-            }}
+            onChangeText={setPassword}
           />
-          {passwordStrength ? (
-            <Text>Password strength: {passwordStrength}</Text>
-          ) : null}
           <TextInput
             style={styles.input}
             placeholder="Confirm Password"
+            placeholderTextColor="#000000"
             secureTextEntry
             value={confirmPassword}
             onChangeText={setConfirmPassword}
@@ -294,6 +293,10 @@ export default function RegistrationScreen({ navigation }: Props) {
               <Text style={styles.buttonText}>Register</Text>
             )}
           </TouchableOpacity>
+
+          <Text style={styles.infoText}>
+            Password must be at least 6 characters. Any combination of letters, numbers, or symbols is allowed.
+          </Text>
         </View>
       </KeyboardAwareScrollView>
     </LinearGradient>
@@ -302,7 +305,7 @@ export default function RegistrationScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   gradient: { flex: 1 },
-  scrollContainer: { flexGrow: 1, padding: 20 },
+  scrollContainer: { flexGrow: 1, padding: 20, paddingBottom: 100 },
   title: {
     fontSize: 34,
     fontWeight: '700',
@@ -321,6 +324,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 12,
     marginBottom: 14,
+    color: '#000', // ensures typed text is black
   },
   pickerWrap: {
     backgroundColor: '#f1f1f1',
@@ -342,4 +346,10 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   buttonText: { color: '#fff', fontSize: 18, fontWeight: '700' },
+  infoText: {
+    color: '#64748B',
+    fontSize: 12,
+    marginTop: 10,
+    textAlign: 'center',
+  },
 });

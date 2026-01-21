@@ -6,9 +6,11 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { usePurchaseFlow } from "../components/PurchaseFlowContext";
+import IOSBackButton from "../components/IOSBackButton";
 
 /* =========================
    NAV TYPES
@@ -68,11 +70,24 @@ export default function PaymentSuccessScreen({
     return () => clearTimeout(timer);
   }, []);
 
+  const handleBack = () => {
+    clearFlow();
+    navigation.reset({
+      index: 0,
+      routes: [{ name: "MainMenu" }],
+    });
+  };
+
   return (
     <LinearGradient
       colors={["#F8FAFF", "#EEF2FF"]}
       style={styles.container}
     >
+      {/* iOS-style Back Button */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <IOSBackButton onPress={handleBack} />
+      </SafeAreaView>
+      
       <View style={styles.iconWrapper}>
         <Text style={styles.check}>✓</Text>
       </View>
@@ -111,6 +126,15 @@ const styles = StyleSheet.create({
     padding: 32,
     justifyContent: "center",
     alignItems: "center",
+  },
+  headerContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+    paddingHorizontal: 4,
+    paddingTop: 8,
   },
   iconWrapper: {
     width: 96,

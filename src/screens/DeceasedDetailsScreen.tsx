@@ -8,13 +8,17 @@ import {
   ScrollView,
   Platform,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Keyboard,
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { usePurchaseFlow } from "../components/PurchaseFlowContext";
+import { SafeAreaView } from "react-native-safe-area-context";
 import api from "../api/api";
+import IOSBackButton from "../components/IOSBackButton";
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -185,8 +189,22 @@ export default function DeceasedDetailsScreen({
     d ? d.toISOString().split("T")[0] : "Select date";
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Deceased Details</Text>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={styles.keyboardView}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+    >
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingBottom: 100 }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* iOS-style back arrow */}
+        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+          <IOSBackButton />
+        </SafeAreaView>
+
+        <Text style={styles.title}>Deceased Details</Text>
       <Text style={styles.subtitle}>
         {flow === "REDEEM"
           ? "Enter deceased details to redeem this purchase."
@@ -199,6 +217,8 @@ export default function DeceasedDetailsScreen({
 
       <TextInput
         placeholder="Full name"
+        placeholderTextColor="#000000"
+        returnKeyType="next"
         value={form.fullName}
         onChangeText={(v) => update("fullName", v)}
         style={styles.input}
@@ -208,6 +228,7 @@ export default function DeceasedDetailsScreen({
         <Picker
           selectedValue={form.gender}
           onValueChange={(v) => update("gender", v)}
+          style={{ color: "#000" }}
         >
           <Picker.Item label="Select gender" value="" />
           {GENDERS.map((g) => (
@@ -218,6 +239,8 @@ export default function DeceasedDetailsScreen({
 
       <TextInput
         placeholder="Address"
+        placeholderTextColor="#000000"
+        returnKeyType="next"
         value={form.address}
         onChangeText={(v) => update("address", v)}
         style={styles.input}
@@ -227,6 +250,7 @@ export default function DeceasedDetailsScreen({
         <Picker
           selectedValue={form.relationship}
           onValueChange={(v) => update("relationship", v)}
+          style={{ color: "#000" }}
         >
           <Picker.Item label="Select relationship" value="" />
           {RELATIONSHIPS.map((r) => (
@@ -237,6 +261,8 @@ export default function DeceasedDetailsScreen({
 
       <TextInput
         placeholder="Cause of death (optional)"
+        placeholderTextColor="#000000"
+        returnKeyType="next"
         value={form.causeOfDeath}
         onChangeText={(v) => update("causeOfDeath", v)}
         style={styles.input}
@@ -244,8 +270,12 @@ export default function DeceasedDetailsScreen({
 
       <TextInput
         placeholder="Funeral parlor (optional)"
+        placeholderTextColor="#000000"
+        returnKeyType="done"
+        blurOnSubmit={true}
         value={form.funeralParlor}
         onChangeText={(v) => update("funeralParlor", v)}
+        onSubmitEditing={Keyboard.dismiss}
         style={styles.input}
       />
 
@@ -294,12 +324,19 @@ export default function DeceasedDetailsScreen({
           </Text>
         )}
       </TouchableOpacity>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 20 },
+  keyboardView: { flex: 1 },
+  container: { padding: 20, paddingBottom: 40 },
+  headerContainer: {
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    marginBottom: 4,
+  },
   title: { fontSize: 24, fontWeight: "700", marginBottom: 6 },
   subtitle: { color: "#64748B", marginBottom: 20 },
   inlineError: {
@@ -317,6 +354,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderColor: "#E2E8F0",
+    color: "#000",
   },
   pickerWrapper: {
     backgroundColor: "#fff",

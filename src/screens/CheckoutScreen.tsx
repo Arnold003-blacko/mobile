@@ -7,6 +7,10 @@ import {
   ActivityIndicator,
   Animated,
   TextInput,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
+  Keyboard,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
@@ -15,6 +19,9 @@ import { Linking } from "react-native";
 
 import { RootStackParamList } from "../navigation/RootNavigator";
 import api, { initiatePayNowPayment } from "../api/api";
+import IOSBackButton from "../components/IOSBackButton";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Checkout">;
 
@@ -22,7 +29,13 @@ type Props = NativeStackScreenProps<RootStackParamList, "Checkout">;
    PAYMENT OVERLAY
 ========================= */
 
-function PaymentOverlay({ text }: { text?: string }) {
+function PaymentOverlay({ 
+  text, 
+  onCancel 
+}: { 
+  text?: string;
+  onCancel?: () => void;
+}) {
   const pulse = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -44,6 +57,20 @@ function PaymentOverlay({ text }: { text?: string }) {
 
   return (
     <View style={styles.overlay}>
+      {/* Back button - regular style for processing payments */}
+      {onCancel && (
+        <SafeAreaView edges={["top"]} style={styles.overlayHeader}>
+          <TouchableOpacity
+            onPress={onCancel}
+            style={styles.backButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="arrow-back" size={24} color="#0F172A" />
+            <Text style={styles.backButtonText}>Back</Text>
+          </TouchableOpacity>
+        </SafeAreaView>
+      )}
+
       <Animated.View style={{ transform: [{ scale: pulse }] }}>
         <LinearGradient colors={["#2563EB", "#60A5FA"]} style={styles.orb} />
       </Animated.View>
@@ -70,6 +97,8 @@ export default function CheckoutScreen({ route, navigation }: Props) {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [currentPaymentId, setCurrentPaymentId] = useState<string | null>(null);
+  const [lastKnownStatus, setLastKnownStatus] = useState<string | null>(null);
 
   const [inlineError, setInlineError] = useState<string | null>(null);
 
@@ -122,6 +151,8 @@ export default function CheckoutScreen({ route, navigation }: Props) {
 
     if (data.isPaymentComplete === true) {
       setProcessing(false);
+      setCurrentPaymentId(null);
+      setLastKnownStatus(null);
       navigation.replace("PaymentSuccess", {
         purchaseId,
         paymentContext,
@@ -129,18 +160,42 @@ export default function CheckoutScreen({ route, navigation }: Props) {
       return;
     }
 
-    // ✅ FAILURE ONLY FOR ACTIVE ATTEMPT
+    // 🔒 Track payment ID when we start processing
+    if (processing && data.lastPaymentId && !currentPaymentId) {
+      setCurrentPaymentId(data.lastPaymentId);
+      setLastKnownStatus(data.lastPaymentStatus || "INITIATED");
+      return;
+    }
+
+    // ✅ ONLY show error if:
+    // 1. We're processing a payment
+    // 2. We have a tracked payment ID (current attempt)
+    // 3. Payment status changed FROM INITIATED TO FAILED/EXPIRED (actual failure)
     if (
       processing &&
-      ["FAILED", "EXPIRED"].includes(data.lastPaymentStatus)
+      currentPaymentId &&
+      data.lastPaymentId === currentPaymentId &&
+      lastKnownStatus === "INITIATED" &&
+      ["FAILED", "EXPIRED"].includes(data.lastPaymentStatus || "")
     ) {
       setProcessing(false);
+      setCurrentPaymentId(null);
+      setLastKnownStatus(null);
       showInlineError("Payment was not successful. No money was deducted.");
+      return;
+    }
+
+    // Update last known status while processing
+    if (processing && data.lastPaymentStatus) {
+      setLastKnownStatus(data.lastPaymentStatus);
     }
   }, [
     data?.isPaymentComplete,
     data?.lastPaymentStatus,
+    data?.lastPaymentId,
     processing,
+    currentPaymentId,
+    lastKnownStatus,
     navigation,
     purchaseId,
     paymentContext,
@@ -177,6 +232,9 @@ export default function CheckoutScreen({ route, navigation }: Props) {
       return;
     }
 
+    // Reset tracking for new payment attempt
+    setCurrentPaymentId(null);
+    setLastKnownStatus(null);
     setProcessing(true);
 
     setTimeout(async () => {
@@ -223,75 +281,102 @@ export default function CheckoutScreen({ route, navigation }: Props) {
               ? "Confirm on your phone"
               : "Redirecting to payment"
           }
+          onCancel={() => {
+            setProcessing(false);
+            setCurrentPaymentId(null);
+            setLastKnownStatus(null);
+          }}
         />
       )}
 
-      <Text style={styles.title}>Almost there</Text>
-      <Text style={styles.subtitle}>
-        Review your details before continuing.
-      </Text>
-
-      {inlineError && (
-        <Text style={styles.inlineError}>{inlineError}</Text>
-      )}
-
-      <BlurView intensity={50} style={styles.card}>
-        <Row label="Section" value={data.section} />
-        <Row
-          label="Plan"
-          value={isInstallment ? `${data.planMonths} months` : "Full payment"}
-        />
-        <Row
-          label="Amount"
-          value={`${data.currency} ${amountToPay}`}
-          strong
-        />
-      </BlurView>
-
-      <Text style={styles.section}>Payment method</Text>
-
-      {["PAYNOW", "ECOCASH"].map((m) => (
-        <TouchableOpacity
-          key={m}
-          onPress={() => setMethod(m as any)}
-          style={[
-            styles.method,
-            method === m && styles.methodActive,
-          ]}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.keyboardView}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <Text
+          {/* iOS-style back arrow - only shown when not processing */}
+          {!processing && (
+            <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+              <IOSBackButton />
+            </SafeAreaView>
+          )}
+
+          <Text style={styles.title}>Almost there</Text>
+          <Text style={styles.subtitle}>
+            Review your details before continuing.
+          </Text>
+
+          {inlineError && (
+            <Text style={styles.inlineError}>{inlineError}</Text>
+          )}
+
+          <BlurView intensity={50} style={styles.card}>
+            <Row label="Section" value={data.section} />
+            <Row
+              label="Plan"
+              value={isInstallment ? `${data.planMonths} months` : "Full payment"}
+            />
+            <Row
+              label="Amount"
+              value={`${data.currency} ${amountToPay}`}
+              strong
+            />
+          </BlurView>
+
+          <Text style={styles.section}>Payment method</Text>
+
+          {["PAYNOW", "ECOCASH"].map((m) => (
+            <TouchableOpacity
+              key={m}
+              onPress={() => setMethod(m as any)}
+              style={[
+                styles.method,
+                method === m && styles.methodActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.methodText,
+                  method === m && styles.methodTextActive,
+                ]}
+              >
+                {m}
+              </Text>
+            </TouchableOpacity>
+          ))}
+
+          {method === "ECOCASH" && (
+            <TextInput
+              placeholder="EcoCash phone number"
+              keyboardType={Platform.OS === "ios" ? "number-pad" : "phone-pad"}
+              returnKeyType="done"
+              blurOnSubmit={true}
+              value={phone}
+              onChangeText={setPhone}
+              onSubmitEditing={Keyboard.dismiss}
+              style={styles.input}
+            />
+          )}
+
+          <TouchableOpacity
+            disabled={!method || processing}
+            onPress={handleProceed}
             style={[
-              styles.methodText,
-              method === m && styles.methodTextActive,
+              styles.cta,
+              (!method || processing) && { opacity: 0.4 },
             ]}
           >
-            {m}
-          </Text>
-        </TouchableOpacity>
-      ))}
-
-      {method === "ECOCASH" && (
-        <TextInput
-          placeholder="EcoCash phone number"
-          keyboardType="phone-pad"
-          value={phone}
-          onChangeText={setPhone}
-          style={styles.input}
-        />
-      )}
-
-      <TouchableOpacity
-        disabled={!method || processing}
-        onPress={handleProceed}
-        style={[
-          styles.cta,
-          (!method || processing) && { opacity: 0.4 },
-        ]}
-      >
-        <Text style={styles.ctaText}>
-          {processing ? "Processing…" : "Proceed to payment"}
-        </Text>
-      </TouchableOpacity>
+            <Text style={styles.ctaText}>
+              {processing ? "Processing…" : "Proceed to payment"}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </LinearGradient>
   );
 }
@@ -324,9 +409,20 @@ function Row({
 ========================= */
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24 },
+  container: { flex: 1 },
+  keyboardView: { flex: 1 },
+  scrollContent: { padding: 24, paddingBottom: 40 },
   loader: { flex: 1, justifyContent: "center", alignItems: "center" },
-  title: { fontSize: 30, fontWeight: "700", color: "#0F172A" },
+  headerContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  title: { fontSize: 30, fontWeight: "700", color: "#0F172A", marginTop: 8 },
   subtitle: { marginBottom: 24, color: "#64748B", fontSize: 15 },
   inlineError: {
     backgroundColor: "#FEE2E2",
@@ -382,6 +478,25 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     zIndex: 100,
+  },
+  overlayHeader: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  backButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 8,
+  },
+  backButtonText: {
+    marginLeft: 4,
+    fontSize: 17,
+    fontWeight: "600",
+    color: "#0F172A",
   },
   orb: { width: 96, height: 96, borderRadius: 48, marginBottom: 28 },
   overlayTitle: { fontSize: 18, fontWeight: "600", color: "#0F172A" },

@@ -14,6 +14,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import api from "../api/api";
+import IOSBackButton from "./IOSBackButton";
 
 type Nav = NativeStackNavigationProp<
   RootStackParamList,
@@ -117,6 +118,11 @@ export default function RedeemModal({
     >
       <View style={styles.backdrop}>
         <View style={styles.card}>
+          {/* iOS-style Back Button */}
+          <View style={styles.backButtonContainer}>
+            <IOSBackButton onPress={onClose} />
+          </View>
+          
           <View style={styles.header}>
             <Text style={styles.title}>Redeem Grave</Text>
             <Text style={styles.subtitle}>
@@ -213,6 +219,10 @@ const styles = StyleSheet.create({
     padding: 22,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
+  },
+  backButtonContainer: {
+    marginBottom: 8,
+    marginTop: -4,
   },
   header: { marginBottom: 14 },
   title: {

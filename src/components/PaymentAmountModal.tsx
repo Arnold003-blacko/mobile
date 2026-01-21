@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Modal, View, Text, TextInput, Pressable } from "react-native";
+import { Modal, View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import IOSBackButton from "./IOSBackButton";
 
 /* =========================
    TYPES
@@ -75,6 +76,11 @@ export function PaymentAmountModal({
             padding: 20,
           }}
         >
+          {/* iOS-style Back Button */}
+          <View style={styles.backButtonContainer}>
+            <IOSBackButton onPress={onClose} />
+          </View>
+          
           <Text
             style={{
               fontSize: 16,
@@ -151,3 +157,10 @@ export function PaymentAmountModal({
     </Modal>
   );
 }
+
+const styles = StyleSheet.create({
+  backButtonContainer: {
+    marginBottom: 8,
+    marginTop: -4,
+  },
+});

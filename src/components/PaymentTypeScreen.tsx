@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
   usePaymentType,
@@ -20,6 +21,7 @@ import {
 } from "./usePaymentType";
 
 import PlanCard from "./PlanCard";
+import IOSBackButton from "./IOSBackButton";
 
 const { width } = Dimensions.get("window");
 
@@ -98,6 +100,11 @@ export default function PaymentTypeScreen({ route, navigation }: Props) {
 
   return (
     <View style={styles.container}>
+      {/* iOS-style back arrow */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <IOSBackButton />
+      </SafeAreaView>
+
       {/* HEADER */}
       <Text style={styles.title}>A gentle step forward</Text>
       <Text style={styles.subtitle}>
@@ -233,6 +240,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#F5F8FF",
     padding: 20,
+  },
+  headerContainer: {
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    marginBottom: 4,
   },
   loader: {
     flex: 1,

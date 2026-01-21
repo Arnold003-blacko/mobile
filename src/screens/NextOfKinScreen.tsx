@@ -8,11 +8,17 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  ScrollView,
+  Platform,
+  Keyboard,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Picker } from "@react-native-picker/picker";
 import { RootStackParamList } from "../navigation/RootNavigator";
+import { SafeAreaView } from "react-native-safe-area-context";
 import api from "../api/api";
+import IOSBackButton from "../components/IOSBackButton";
 
 type Props = NativeStackScreenProps<RootStackParamList, "NextOfKin">;
 
@@ -126,91 +132,130 @@ export default function NextOfKinScreen({ navigation, route }: Props) {
 
   if (existingKin) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Next of Kin</Text>
-        <Text style={styles.subtitle}>
-          Your next of kin details are already on record.
-        </Text>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.container}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+      >
+        <ScrollView
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 }]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* iOS-style back arrow */}
+          <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+            <IOSBackButton />
+          </SafeAreaView>
 
-        <View style={styles.card}>
-          <Row label="Name" value={existingKin.fullName} />
-          <Row label="Relationship" value={existingKin.relationship} />
-          <Row label="Phone" value={existingKin.phone} />
-          {existingKin.email && <Row label="Email" value={existingKin.email} />}
-          <Row label="Address" value={existingKin.address} />
-        </View>
+          <Text style={styles.title}>Next of Kin</Text>
+          <Text style={styles.subtitle}>
+            Your next of kin details are already on record.
+          </Text>
 
-        <TouchableOpacity style={styles.cta} onPress={goToCheckout}>
-          <Text style={styles.ctaText}>Continue to Checkout</Text>
-        </TouchableOpacity>
-      </View>
+          <View style={styles.card}>
+            <Row label="Name" value={existingKin.fullName} />
+            <Row label="Relationship" value={existingKin.relationship} />
+            <Row label="Phone" value={existingKin.phone} />
+            {existingKin.email && <Row label="Email" value={existingKin.email} />}
+            <Row label="Address" value={existingKin.address} />
+          </View>
+
+          <TouchableOpacity style={styles.cta} onPress={goToCheckout}>
+            <Text style={styles.ctaText}>Continue to Checkout</Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Next of Kin</Text>
-      <Text style={styles.subtitle}>
-        Please provide details for your next of kin.
-      </Text>
-
-      <TextInput
-        placeholder="Full name"
-        placeholderTextColor="#64748B"
-        value={form.fullName}
-        onChangeText={(v) => update("fullName", v)}
-        style={styles.input}
-      />
-
-      <View style={styles.pickerWrapper}>
-        <Picker
-          selectedValue={form.relationship}
-          onValueChange={(v) => update("relationship", v)}
-          style={{ color: "#000" }} // ensures the selected text is always black
-        >
-          <Picker.Item label="Select relationship" value="" />
-          {RELATIONSHIPS.map((r) => (
-            <Picker.Item key={r} label={r} value={r} />
-          ))}
-        </Picker>
-      </View>
-
-      <TextInput
-        placeholder="Phone number (07XXXXXXXX)"
-        placeholderTextColor="#64748B"
-        keyboardType="phone-pad"
-        value={form.phone}
-        onChangeText={(v) => update("phone", v)}
-        style={styles.input}
-      />
-
-      <TextInput
-        placeholder="Email (optional)"
-        placeholderTextColor="#64748B"
-        keyboardType="email-address"
-        value={form.email}
-        onChangeText={(v) => update("email", v)}
-        style={styles.input}
-      />
-
-      <TextInput
-        placeholder="Address"
-        placeholderTextColor="#64748B"
-        value={form.address}
-        onChangeText={(v) => update("address", v)}
-        style={styles.input}
-      />
-
-      <TouchableOpacity
-        style={styles.cta}
-        onPress={submit}
-        disabled={saving}
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={styles.container}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+    >
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 }]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.ctaText}>
-          {saving ? "Saving..." : "Save & Continue"}
+        {/* iOS-style back arrow */}
+        <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+          <IOSBackButton />
+        </SafeAreaView>
+
+        <Text style={styles.title}>Next of Kin</Text>
+        <Text style={styles.subtitle}>
+          Please provide details for your next of kin.
         </Text>
-      </TouchableOpacity>
-    </View>
+
+        <TextInput
+          placeholder="Full name"
+          placeholderTextColor="#000000"
+          returnKeyType="next"
+          value={form.fullName}
+          onChangeText={(v) => update("fullName", v)}
+          style={styles.input}
+        />
+
+        <View style={styles.pickerWrapper}>
+          <Picker
+            selectedValue={form.relationship}
+            onValueChange={(v) => update("relationship", v)}
+            style={{ color: "#000" }} // ensures the selected text is always black
+          >
+            <Picker.Item label="Select relationship" value="" />
+            {RELATIONSHIPS.map((r) => (
+              <Picker.Item key={r} label={r} value={r} />
+            ))}
+          </Picker>
+        </View>
+
+        <TextInput
+          placeholder="Phone number (07XXXXXXXX)"
+          placeholderTextColor="#000000"
+          keyboardType={Platform.OS === "ios" ? "number-pad" : "phone-pad"}
+          returnKeyType="done"
+          blurOnSubmit={true}
+          value={form.phone}
+          onChangeText={(v) => update("phone", v)}
+          onSubmitEditing={Keyboard.dismiss}
+          style={styles.input}
+        />
+
+        <TextInput
+          placeholder="Email (optional)"
+          placeholderTextColor="#000000"
+          keyboardType="email-address"
+          returnKeyType="next"
+          autoCapitalize="none"
+          value={form.email}
+          onChangeText={(v) => update("email", v)}
+          style={styles.input}
+        />
+
+        <TextInput
+          placeholder="Address"
+          placeholderTextColor="#000000"
+          returnKeyType="done"
+          blurOnSubmit={true}
+          value={form.address}
+          onChangeText={(v) => update("address", v)}
+          onSubmitEditing={Keyboard.dismiss}
+          style={styles.input}
+        />
+
+        <TouchableOpacity
+          style={styles.cta}
+          onPress={submit}
+          disabled={saving}
+        >
+          <Text style={styles.ctaText}>
+            {saving ? "Saving..." : "Save & Continue"}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -224,7 +269,13 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
+  container: { flex: 1 },
+  scrollContent: { padding: 20, paddingBottom: 40 },
+  headerContainer: {
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    marginBottom: 4,
+  },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
 
   title: { fontSize: 24, fontWeight: "700", marginBottom: 6 },

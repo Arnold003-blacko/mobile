@@ -120,7 +120,12 @@ export default function ProfileScreen({ navigation }: Props) {
   }
 
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView 
+      style={styles.container} 
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: 100 }}
+      keyboardShouldPersistTaps="handled"
+    >
       <StatusBar barStyle="dark-content" />
 
       {/* HEADER */}

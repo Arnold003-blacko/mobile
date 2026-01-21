@@ -23,6 +23,7 @@ import {
 import api from "../api/api";
 import { PurchasePlanCard } from "../components/PurchasePlanCard";
 import RedeemModal from "../components/RedeemModal";
+import IOSBackButton from "../components/IOSBackButton";
 import { RootStackParamList } from "../navigation/RootNavigator";
 
 /* =========================
@@ -366,6 +367,11 @@ function PaymentAmountModal({
     <Modal transparent visible={visible}>
       <View style={styles.backdrop}>
         <View style={styles.modal}>
+          {/* iOS-style Back Button */}
+          <View style={styles.backButtonContainer}>
+            <IOSBackButton onPress={onClose} />
+          </View>
+          
           <Text style={styles.modalTitle}>Payment Amount</Text>
 
           <TextInput
@@ -453,6 +459,10 @@ const styles = StyleSheet.create({
     padding: 22,
     borderRadius: 20,
     width: "90%",
+  },
+  backButtonContainer: {
+    marginBottom: 8,
+    marginTop: -4,
   },
   modalTitle: { fontSize: 20, fontWeight: "700", marginBottom: 6 },
   input: {
