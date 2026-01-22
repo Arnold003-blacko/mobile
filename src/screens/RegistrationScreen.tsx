@@ -18,6 +18,8 @@ import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useFriendlyError } from '../hooks/useFriendlyError';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import IOSBackButton from '../components/IOSBackButton';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 
@@ -146,6 +148,11 @@ export default function RegistrationScreen({ navigation }: Props) {
 
   return (
     <LinearGradient colors={['#003f7f', '#ffffff']} style={styles.gradient}>
+      {/* iOS-style Back Button */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <IOSBackButton />
+      </SafeAreaView>
+      
       <KeyboardAwareScrollView
         style={{ flex: 1 }}
         contentContainerStyle={styles.scrollContainer}

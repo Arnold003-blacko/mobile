@@ -156,7 +156,7 @@ export default function RedeemModal({
                 styles.input,
                 error && styles.inputError,
               ]}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#000000"
             />
           </Animated.View>
 

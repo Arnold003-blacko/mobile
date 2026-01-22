@@ -11,6 +11,8 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import api from "../api/api";
 import QRCode from "react-native-qrcode-svg";
+import { SafeAreaView } from "react-native-safe-area-context";
+import IOSBackButton from "../components/IOSBackButton";
 
 /* =========================
    TYPES
@@ -104,6 +106,11 @@ export default function PaymentReceiptScreen({ route }: Props) {
 
   return (
     <View style={styles.root}>
+      {/* iOS-style Back Button */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <IOSBackButton />
+      </SafeAreaView>
+      
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* LOGO */}
         <Image
@@ -188,6 +195,11 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: "#F8FAFC",
+  },
+  headerContainer: {
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    marginBottom: 4,
   },
   loader: {
     flex: 1,

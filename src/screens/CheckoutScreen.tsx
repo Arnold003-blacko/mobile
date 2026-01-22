@@ -353,6 +353,7 @@ export default function CheckoutScreen({ route, navigation }: Props) {
           {method === "ECOCASH" && (
             <TextInput
               placeholder="EcoCash phone number"
+              placeholderTextColor="#000000"
               keyboardType={Platform.OS === "ios" ? "number-pad" : "phone-pad"}
               returnKeyType="done"
               blurOnSubmit={true}

@@ -84,7 +84,7 @@ export default function LoginScreen({ navigation, route }: Props) {
               <TextInput
                 style={styles.input}
                 placeholder="Email"
-                placeholderTextColor="#555"
+                placeholderTextColor="#000000"
                 autoCapitalize="none"
                 keyboardType="email-address"
                 value={email}
@@ -94,7 +94,7 @@ export default function LoginScreen({ navigation, route }: Props) {
               <TextInput
                 style={styles.input}
                 placeholder="Password"
-                placeholderTextColor="#555"
+                placeholderTextColor="#000000"
                 secureTextEntry
                 value={password}
                 onChangeText={setPassword}

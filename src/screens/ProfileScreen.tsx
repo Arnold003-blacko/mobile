@@ -19,6 +19,8 @@ import {
   upsertMyNextOfKin,
 } from "../api/api";
 import { logout } from "../api/auth";
+import { SafeAreaView } from "react-native-safe-area-context";
+import IOSBackButton from "../components/IOSBackButton";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -128,6 +130,11 @@ export default function ProfileScreen({ navigation }: Props) {
     >
       <StatusBar barStyle="dark-content" />
 
+      {/* iOS-style Back Button */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <IOSBackButton />
+      </SafeAreaView>
+
       {/* HEADER */}
       <View style={styles.header}>
         <Text style={styles.name}>
@@ -143,6 +150,7 @@ export default function ProfileScreen({ navigation }: Props) {
         <TextInput
           style={styles.input}
           placeholder="Phone number"
+          placeholderTextColor="#000000"
           value={phone}
           onChangeText={setPhone}
         />
@@ -150,6 +158,7 @@ export default function ProfileScreen({ navigation }: Props) {
         <TextInput
           style={styles.input}
           placeholder="Residential address"
+          placeholderTextColor="#000000"
           value={address}
           onChangeText={setAddress}
         />
@@ -172,6 +181,7 @@ export default function ProfileScreen({ navigation }: Props) {
         <TextInput
           style={styles.input}
           placeholder="Full name"
+          placeholderTextColor="#000000"
           value={nextOfKin.fullName}
           onChangeText={(v) =>
             setNextOfKin({ ...nextOfKin, fullName: v })
@@ -181,6 +191,7 @@ export default function ProfileScreen({ navigation }: Props) {
         <TextInput
           style={styles.input}
           placeholder="Relationship"
+          placeholderTextColor="#000000"
           value={nextOfKin.relationship}
           onChangeText={(v) =>
             setNextOfKin({ ...nextOfKin, relationship: v })
@@ -190,6 +201,7 @@ export default function ProfileScreen({ navigation }: Props) {
         <TextInput
           style={styles.input}
           placeholder="Phone number"
+          placeholderTextColor="#000000"
           value={nextOfKin.phone}
           onChangeText={(v) =>
             setNextOfKin({ ...nextOfKin, phone: v })
@@ -199,6 +211,7 @@ export default function ProfileScreen({ navigation }: Props) {
         <TextInput
           style={styles.input}
           placeholder="Address"
+          placeholderTextColor="#000000"
           value={nextOfKin.address}
           onChangeText={(v) =>
             setNextOfKin({ ...nextOfKin, address: v })
@@ -235,6 +248,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f1f5fb",
+  },
+  headerContainer: {
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    marginBottom: 4,
   },
   loader: {
     flex: 1,

@@ -10,6 +10,8 @@ import {
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import api from "../api/api";
+import { SafeAreaView } from "react-native-safe-area-context";
+import IOSBackButton from "../components/IOSBackButton";
 
 /* =========================
    NAV TYPES
@@ -117,6 +119,11 @@ export default function MyPaymentsScreen({
 
   return (
     <View style={styles.container}>
+      {/* iOS-style Back Button */}
+      <SafeAreaView edges={["top"]} style={styles.headerContainer}>
+        <IOSBackButton />
+      </SafeAreaView>
+      
       <Text style={styles.header}>My Payments</Text>
 
       {loading ? (
@@ -216,7 +223,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F1F5F9",
     paddingHorizontal: 16,
   },
-
+  headerContainer: {
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    marginBottom: 4,
+  },
   header: {
     fontSize: 26,
     fontWeight: "800",
